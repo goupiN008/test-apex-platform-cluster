@@ -1,0 +1,35 @@
+graph LR
+    subgraph "Layer 1: Infrastructure (Terraform)"
+        VPC[VPC/Subnets]
+        EKS[EKS Cluster]
+        IAM[IAM Roles]
+    end
+
+    subgraph "Layer 2: Platform Core (ArgoCD)"
+        KARP[Karpenter]
+        LBC[AWS LB Controller]
+        KYV[Kyverno]
+        ESO[External Secrets Operator]
+    end
+
+    subgraph "Layer 3: Observability (ArgoCD)"
+        PROM[Prometheus + Alertmanager]
+        GRAF[Grafana]
+        LOKI[Loki]
+        FB[FluentBit]
+    end
+
+    subgraph "Layer 4: Tenant Workloads (ArgoCD)"
+        APPS[Tenant Applications]
+    end
+
+    VPC --> EKS --> IAM
+    IAM --> KARP
+    IAM --> LBC
+    EKS --> KYV
+    EKS --> ESO
+    KARP --> PROM
+    KYV --> APPS
+    ESO --> APPS
+    PROM --> GRAF
+    FB --> LOKI

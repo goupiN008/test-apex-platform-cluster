@@ -1,0 +1,22 @@
+graph TB
+    subgraph "VPC (Existing)"
+        subgraph "AZ-a"
+            PUBa[Public Subnet — ALB]
+            PRIVa[Private Subnet — Nodes/Pods]
+        end
+        subgraph "AZ-b"
+            PUBb[Public Subnet — ALB]
+            PRIVb[Private Subnet — Nodes/Pods]
+        end
+
+        IGW[Internet Gateway]
+        NAT[NAT Gateway]
+    end
+
+    Internet((Internet)) --> IGW --> PUBa
+    Internet --> IGW --> PUBb
+    PRIVa --> NAT --> IGW
+    PRIVb --> NAT --> IGW
+
+    PUBa -.->|ALB targets| PRIVa
+    PUBb -.->|ALB targets| PRIVb

@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant User
+    participant Route53
+    participant ALB
+    participant Pod
+    participant Service
+
+    User->>Route53: DNS lookup (tenant.platform.example.com)
+    Route53-->>User: ALB IP
+    User->>ALB: HTTPS request
+    ALB->>Pod: HTTP (target group routing)
+    Pod->>Service: Internal service call (if needed)
+    Service-->>Pod: Response
+    Pod-->>ALB: HTTP response
+    ALB-->>User: HTTPS response

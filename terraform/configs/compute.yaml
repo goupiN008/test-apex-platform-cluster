@@ -1,0 +1,22 @@
+compute:
+  strategy: karpenter
+  initial_node_group:
+    instance_types: ["m6i.large"]
+    ami_type: BOTTLEROCKET_x86_64
+    min_size: 2
+    max_size: 5
+    desired_size: 3
+    disk:
+      size_gb: 100
+      type: gp3
+      encrypted: true
+  karpenter:
+    version: "1.4.0"
+    node_pools:
+      - name: default
+        architecture: amd64
+        capacity_types: ["on-demand", "spot"]
+        instance_families: ["m6i", "m5", "c6i"]
+        limits:
+          cpu: 100
+          memory: 200Gi

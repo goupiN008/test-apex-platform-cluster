@@ -1,0 +1,21 @@
+cluster:
+  name: platform-cluster
+  version: "1.32"
+  region: us-east-1
+  vpc_id: vpc-0a2c4745ea49d3665
+  subnets:
+    - subnet-0e5430ff9ae514bb2  # us-east-1a
+    - subnet-023270a76f29ad79f  # us-east-1b
+    - subnet-0e17648c2ce07a3aa  # us-east-1c
+  endpoint_access:
+    public: true
+    private: true
+  encryption:
+    secrets: true
+  logging:
+    - api
+    - audit
+    - authenticator
+    - controllerManager
+    - scheduler
+  authentication_mode: API_AND_CONFIG_MAP

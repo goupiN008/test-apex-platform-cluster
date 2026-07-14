@@ -1,0 +1,18 @@
+graph LR
+    subgraph "Collection"
+        FB[FluentBit DaemonSet] -->|logs| LOKI[Loki]
+        PROM[Prometheus] -->|scrape| PODS[Tenant Pods]
+        PROM -->|scrape| NODES[Node Exporter]
+        PROM -->|scrape| KSM[kube-state-metrics]
+    end
+
+    subgraph "Storage"
+        LOKI -->|chunks| S3[S3 Bucket]
+        PROM -->|TSDB| LOCAL[Local PV — 15d retention]
+    end
+
+    subgraph "Visualization and Alerting"
+        GRAF[Grafana] -->|query| PROM
+        GRAF -->|query| LOKI
+        AM[Alertmanager] -->|routes| SLACK[Slack/PagerDuty per tenant]
+    end

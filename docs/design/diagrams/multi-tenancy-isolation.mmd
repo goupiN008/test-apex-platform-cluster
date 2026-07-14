@@ -1,0 +1,9 @@
+graph TB
+    subgraph "Isolation Layers"
+        L1[Layer 1: Namespace Boundary]
+        L2[Layer 2: RBAC — Role-Based Access Control]
+        L3[Layer 3: Network Policies — Traffic Isolation]
+        L4[Layer 4: Resource Quotas — Blast Radius Limits]
+        L5[Layer 5: Kyverno Policies — Governance Enforcement]
+    end
+    L1 --> L2 --> L3 --> L4 --> L5

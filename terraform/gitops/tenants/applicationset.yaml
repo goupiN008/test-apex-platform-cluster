@@ -1,0 +1,40 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: tenants
+  namespace: argocd
+spec:
+  goTemplate: true
+  generators:
+    - list:
+        elements:
+          - tenant: alpha
+            envs: ["prod", "staging", "dev"]
+          - tenant: beta
+            envs: ["prod", "staging", "dev"]
+          - tenant: gamma
+            envs: ["prod", "staging", "dev"]
+          - tenant: delta
+            envs: ["prod", "staging", "dev"]
+          - tenant: epsilon
+            envs: ["prod", "staging", "dev"]
+          - tenant: zeta
+            envs: ["prod", "staging", "dev"]
+  template:
+    metadata:
+      name: "tenant-{{.tenant}}"
+    spec:
+      project: tenants
+      source:
+        repoURL: "https://github.com/goupiN008/test-apex-platform-cluster.git"
+        targetRevision: main
+        path: "tenants/{{.tenant}}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "tenant-{{.tenant}}-prod"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

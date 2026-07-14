@@ -1,0 +1,59 @@
+graph TB
+    subgraph "AWS Cloud — us-east-1"
+        subgraph "EKS Control Plane (AWS-managed)"
+            API[API Server]
+            ETCD[etcd]
+            SCHED[Scheduler]
+            CCM[Cloud Controller]
+        end
+
+        subgraph "Existing VPC"
+            subgraph "Public Subnets (2+ AZs)"
+                ALB[Application Load Balancer]
+            end
+
+            subgraph "Private Subnets (2+ AZs)"
+                subgraph "Worker Nodes (Karpenter-managed)"
+                    NG1[m6i.large — Prod NodePool]
+                    NG2[m6i.large — NonProd NodePool]
+                end
+
+                subgraph "Platform Namespace"
+                    ARGO[ArgoCD]
+                    KYV[Kyverno]
+                    PROM[Prometheus]
+                    GRAF[Grafana]
+                    LOKI[Loki]
+                    FB[FluentBit DaemonSet]
+                    ESO[External Secrets Operator]
+                    LBC[AWS LB Controller]
+                    KARP[Karpenter Controller]
+                end
+
+                subgraph "Tenant Namespaces"
+                    T1P[tenant-alpha-prod]
+                    T1S[tenant-alpha-staging]
+                    T1D[tenant-alpha-dev]
+                    T2P[tenant-beta-prod]
+                    TN[... more tenants]
+                end
+            end
+        end
+
+        ECR[Amazon ECR]
+        SM[Secrets Manager]
+        CW[CloudWatch Logs]
+        S3[S3 — Loki Storage]
+    end
+
+    ALB --> T1P
+    ALB --> T2P
+    API --> NG1
+    API --> NG2
+    KARP --> NG1
+    KARP --> NG2
+    ESO --> SM
+    FB --> LOKI
+    LOKI --> S3
+    ARGO --> T1P
+    ARGO --> T1S

@@ -1,0 +1,100 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: cluster-addons
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=zero"]
+  generators:
+    - matrix:
+        generators:
+          - clusters:
+              selector:
+                matchLabels:
+                  argocd.argoproj.io/secret-type: cluster
+          - list:
+              elements:
+                - addonName: karpenter
+                  namespace: kube-system
+                  repoUrl: public.ecr.aws/karpenter
+                  chart: karpenter
+                  chartVersion: "1.4.0"
+                  enableKey: enable_karpenter
+                - addonName: aws-load-balancer-controller
+                  namespace: kube-system
+                  repoUrl: https://aws.github.io/eks-charts
+                  chart: aws-load-balancer-controller
+                  chartVersion: "1.12.0"
+                  enableKey: enable_aws_load_balancer_controller
+                - addonName: external-secrets
+                  namespace: external-secrets
+                  repoUrl: https://charts.external-secrets.io
+                  chart: external-secrets
+                  chartVersion: "0.17.0"
+                  enableKey: enable_external_secrets
+                - addonName: cert-manager
+                  namespace: cert-manager
+                  repoUrl: https://charts.jetstack.io
+                  chart: cert-manager
+                  chartVersion: "v1.17.2"
+                  enableKey: enable_cert_manager
+                - addonName: metrics-server
+                  namespace: kube-system
+                  repoUrl: https://kubernetes-sigs.github.io/metrics-server
+                  chart: metrics-server
+                  chartVersion: "3.12.2"
+                  enableKey: enable_metrics_server
+                - addonName: velero
+                  namespace: velero
+                  repoUrl: https://vmware-tanzu.github.io/helm-charts
+                  chart: velero
+                  chartVersion: "8.7.0"
+                  enableKey: enable_velero
+                - addonName: kyverno
+                  namespace: kyverno
+                  repoUrl: https://kyverno.github.io/kyverno
+                  chart: kyverno
+                  chartVersion: "3.4.5"
+                  enableKey: enable_kyverno
+                - addonName: kube-prometheus-stack
+                  namespace: monitoring
+                  repoUrl: https://prometheus-community.github.io/helm-charts
+                  chart: kube-prometheus-stack
+                  chartVersion: "72.6.4"
+                  enableKey: enable_prometheus
+                - addonName: loki
+                  namespace: monitoring
+                  repoUrl: https://grafana.github.io/helm-charts
+                  chart: loki
+                  chartVersion: "6.30.0"
+                  enableKey: enable_loki
+                - addonName: fluent-bit
+                  namespace: monitoring
+                  repoUrl: https://fluent.github.io/helm-charts
+                  chart: fluent-bit
+                  chartVersion: "0.49.3"
+                  enableKey: enable_fluent_bit
+  template:
+    metadata:
+      name: "{{.addonName}}"
+    spec:
+      project: addons
+      sources:
+        - repoURL: "{{.repoUrl}}"
+          chart: "{{.chart}}"
+          targetRevision: "{{.chartVersion}}"
+          helm:
+            releaseName: "{{.addonName}}"
+            valuesObject:
+              # Per-addon values are injected via values files in the gitops repo
+      destination:
+        server: "{{.metadata.annotations.cluster_arn}}"
+        namespace: "{{.namespace}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=false
